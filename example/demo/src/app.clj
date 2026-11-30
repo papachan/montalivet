@@ -36,10 +36,10 @@
   (if (empty? args)
     (do (usage)
         (System/exit 2))
-    (do (.mkdirs (io/file out-dir))
-        (let [reports (mapv (fn [source]
-                              (doto (process-file source)
-                                (->> (print-report source))))
-                            args)]
-          (shutdown-agents)
-          (System/exit (if (some :error reports) 1 0))))))
+    (let [_ (.mkdirs (io/file out-dir))
+          reports (mapv (fn [source]
+                          (doto (process-file source)
+                            (->> (print-report source))))
+                        args)]
+      (shutdown-agents)
+      (System/exit (if (some :error reports) 1 0)))))
