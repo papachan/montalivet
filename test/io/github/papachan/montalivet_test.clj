@@ -270,14 +270,102 @@
     (is (= "<a rel=\"nofollow\">l</a>"
            (montalivet/clean "<a href=\"https://example.com/\">l</a>"
                              {:remove-attributes {:a [:href]}}))))
-  (testing "empty input gives an empty string"
-    (is (= "" (montalivet/clean ""))))
   (testing "pretty-print is off by default and can be enabled"
     (is (= "<p>x</p>" (montalivet/clean "<p>x</p>")))
     (is (string? (montalivet/clean "<div><p>x</p></div>" {:safelist :relaxed :pretty-print true}))))
   (testing "an unknown safelist is rejected"
     (is (thrown? clojure.lang.ExceptionInfo
-                 (montalivet/clean "<p>x</p>" {:safelist :nope})))))
+                 (montalivet/clean "<p>x</p>" {:safelist :nope}))))
+  (testing "empty elements are kept by default"
+    (is (= "<p>x</p><p></p><i></i>" (montalivet/clean "<p>x</p><p></p><i></i>"))))
+  (testing ":remove-empty removes elements with no content"
+    (is (= "<p>x</p>"
+           (montalivet/clean "<p>x</p><p></p><p>  </p><p>&nbsp;</p><i></i>"
+                             {:remove-empty true}))))
+  (testing ":remove-empty removes parents left empty by the removal"
+    (is (= "<p>x</p>"
+           (montalivet/clean "<p>x<i></i></p><p><b><i>&nbsp;</i></b></p>"
+                             {:remove-empty true}))))
+  (testing ":remove-empty keeps the space of a whitespace-only inline element"
+    (is (= "<p>Roland Barthes</p>"
+           (montalivet/clean "<p>Roland<b> </b>Barthes</p>" {:remove-empty true})))
+    (is (= "<p>Roland&nbsp;Barthes</p>"
+           (montalivet/clean "<p>Roland<span><i>&nbsp;</i></span>Barthes</p>"
+                             {:remove-empty true}))))
+  (testing ":remove-empty keeps void elements and what holds them"
+    (is (= "<p>a<br>b</p><p><br></p><p><img src=\"https://example.com/a.png\"></p>"
+           (montalivet/clean "<p>a<br>b</p><p><br></p><p><img src=\"https://example.com/a.png\"></p>"
+                             {:safelist :basic-with-images :remove-empty true}))))
+  (testing ":remove-empty keeps empty table cells"
+    (is (= "<table><tbody><tr><td></td><td>x</td></tr></tbody></table>"
+           (montalivet/clean "<table><tr><td></td><td>x</td></tr></table>"
+                             {:safelist :relaxed :remove-empty true}))))
+  (testing ":remove-empty does not double a space that is already there"
+    (is (= "<p>Hello <i>x</i></p>"
+           (montalivet/clean "<p>Hello <b> </b><i>x</i></p>" {:remove-empty true})))
+    (is (= "<p><i>x</i> world</p>"
+           (montalivet/clean "<p><i>x</i><b> </b> world</p>" {:remove-empty true}))))
+  (testing "whitespace is kept as it is by default"
+    (is (= "<p> a  b </p>" (montalivet/clean "<p> a  b </p>"))))
+  (testing ":collapse-whitespace collapses runs of whitespace into one space"
+    (is (= "<p>a b<span> </span>c</p>"
+           (montalivet/clean "<p>a  \n\t b<span>  </span>c</p>" {:collapse-whitespace true}))))
+  (testing ":collapse-whitespace drops a space that follows another, across tags"
+    (is (= "<p>Hello <i>x</i> world</p>"
+           (montalivet/clean "<p>Hello <i> x</i> world</p>" {:collapse-whitespace true})))
+    (is (= "<p><b>a </b>b</p>"
+           (montalivet/clean "<p><b>a </b> b</p>" {:collapse-whitespace true}))))
+  (testing ":collapse-whitespace trims block edges and around <br>, and drops space between blocks"
+    (is (= "<p>a</p><p>b<br>c</p>"
+           (montalivet/clean "\n<p>  a  </p>\n  <p>b <br> c</p>\n" {:collapse-whitespace true}))))
+  (testing ":collapse-whitespace keeps &nbsp; and the text of <pre>"
+    (is (= "<p>a&nbsp; b</p><pre>  x\n   y </pre>"
+           (montalivet/clean "<p>a&nbsp;  b</p><pre>  x\n   y </pre>" {:collapse-whitespace true}))))
+  (testing ":collapse-whitespace keeps the space after an image"
+    (is (= "<p><img src=\"https://example.com/a.png\"> caption</p>"
+           (montalivet/clean "<p><img src=\"https://example.com/a.png\">  caption</p>"
+                             {:safelist :basic-with-images :collapse-whitespace true}))))
+  (testing "empty input gives an empty string"
+    (is (= "" (montalivet/clean "")))))
+
+(deftest clean-preset-dirty-html-from-word-test
+  (testing "Word HTML: :remove-tags [:span] and :remove-empty leave plain paragraphs"
+    (is (= "<p>Hello <i>clean html</i></p>"
+           (montalivet/clean (str "<p><meta content=\"Word.Document\" name=\"ProgId\">"
+                                  "<span><!--[if gte mso 9]><xml><w:WordDocument/></xml><![endif]--></span></p>"
+                                  "<p class=\"MsoNormal\"><span lang=\"ES\" style=\"font-size:11pt\">"
+                                  "Hello <i style=\"\">clean html</i></span><span><o:p></o:p></span></p>"
+                                  "<p class=\"MsoNormal\"><span><o:p>&nbsp;</o:p></span></p>")
+                             {:remove-tags [:span] :remove-empty true}))))
+  (testing ":preset :word is :remove-tags [:span], :remove-empty and :collapse-whitespace"
+    (let [word "<p class=\"MsoNormal\"><span lang=\"ES\">Hello <span> </span><i>clean html</i></span><i><o:p></o:p></i></p><p><span><o:p>&nbsp;</o:p></span></p>"]
+      (is (= "<p>Hello <i>clean html</i></p>" (montalivet/clean word {:preset :word})))
+      (is (= (montalivet/clean word {:remove-tags [:span] :remove-empty true :collapse-whitespace true})
+             (montalivet/clean word {:preset :word})))))
+  (testing "Word HTML is indented with newlines, which :preset :word collapses"
+    (is (= "<p>Hello <i>clean html</i></p><p>Bye</p>"
+           (montalivet/clean "\n  <p class=\"MsoNormal\">\n    <span>Hello\n      </span>\n    <i>clean   html</i>\n  </p>\n  <p>Bye </p>\n"
+                             {:preset :word}))))
+  (let [word (str "<p class=\"MsoNormal\"><span lang=\"ES\">Hola <i></i></span><o:p></o:p></p>"
+                  "<p class=\"MsoNormal\"><span><o:p>&nbsp;</o:p></span></p>")]
+    (testing ":preset :word drops an empty inline element and the space before it"
+      (is (= "<p>Hola</p>" (montalivet/clean word {:preset :word})))
+      (is (= "<p>Hola mundo</p>"
+             (montalivet/clean "<p class=\"MsoNormal\"><span lang=\"ES\">Hola <i></i> mundo</span></p>"
+                               {:preset :word}))))
+    (testing "options passed with a preset replace its values"
+      (is (= "<p>Hola </p>"
+             (montalivet/clean word {:preset :word :collapse-whitespace false})))
+      (is (= "<p>Hola<i></i></p><p>&nbsp;</p>"
+             (montalivet/clean word {:preset :word :remove-empty false})))
+      (is (= "<p>Hola <i></i></p><p>&nbsp;</p>"
+             (montalivet/clean word {:preset :word :collapse-whitespace false :remove-empty false})))))
+  (testing "tags passed with a preset add to its tags"
+    (is (= "<p>a b</p>"
+           (montalivet/clean "<p><span>a</span> <i>b</i></p>" {:preset :word :remove-tags [:i]}))))
+  (testing "an unknown preset is rejected"
+    (is (thrown? clojure.lang.ExceptionInfo
+                 (montalivet/clean "<p>x</p>" {:preset :nope})))))
 
 (deftest valid?-test
   (testing "markup allowed by the default :basic safelist is valid"

@@ -112,7 +112,30 @@ Removes everything from the `html` string that is not allowed by a
                  making them absolute. Still requires `:base-uri`.
   - `:pretty-print` boolean, default false.
   - `:escape-mode` one of :base, :xhtml, :extended.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L143-L163">Source</a></sub></p>
+  - `:remove-empty` boolean, default false. Also removes the elements left
+                 with no content after cleaning: no text other than
+                 whitespace or `&nbsp;`, and no <img>, <br> or other void
+                 element. An inline element holding only whitespace, such
+                 as `<b> </b>` between two words, is unwrapped instead, so
+                 the space stays, unless the text next to it already has
+                 one. Table cells (<td>, <th>) are kept.
+  - `:collapse-whitespace` boolean, default false. Collapses whitespace the
+                 way a browser renders it: each run of spaces, tabs and
+                 newlines becomes one space, a space that follows another
+                 is dropped, and spaces at the edges of block elements,
+                 around <br> and between blocks are removed. `&nbsp;` and
+                 the text of <pre> are kept as they are.
+  - `:preset`    options for a common source of HTML, merged under the
+                 other options. Tags and attributes you pass are added to
+                 the preset's, and other options replace its values.
+                 Presets:
+                 - `:word` HTML exported from Microsoft Word: same as
+                   `{:remove-tags [:span] :remove-empty true
+                     :collapse-whitespace true}`.
+
+  An unknown `:safelist`, `:escape-mode` or `:preset` throws an `ex-info`
+  listing the valid values.
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L143-L186">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/escape-html">`escape-html`</a><a name="io.github.papachan.montalivet/escape-html"></a>
 ``` clojure
@@ -259,7 +282,7 @@ Returns true when the `html` string contains nothing that [[[`clean`](#io.github
   `:remove-attributes` and `:preserve-relative-links`, as in [[[`clean`](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean). There
   is no base URI, so relative links are only valid with
   `:preserve-relative-links`.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L165-L178">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L188-L201">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/version">`version`</a><a name="io.github.papachan.montalivet/version"></a>
 ``` clojure
