@@ -2,6 +2,19 @@
 
 This is a history of changes to [montalivet](https://github.com/papachan/montalivet).
 
+#### 0.1.5 - 2026-11-30
+
+* Added the `:remove-empty` option to `clean`, which also removes the
+  elements left with no content after cleaning, such as the empty
+  paragraphs of HTML exported from Word. An inline element holding only
+  whitespace is unwrapped instead, so the words around it stay apart.
+  Table cells are kept.
+* Added the `:collapse-whitespace` option to `clean`, which collapses
+  whitespace the way a browser renders it. `&nbsp;` and `<pre>` are kept.
+* Added the `:preset` option to `clean`, with the `:word` preset for HTML
+  exported from Microsoft Word:
+  `{:remove-tags [:span] :remove-empty true :collapse-whitespace true}`.
+
 #### 0.1.4 - 2026-11-19
 
 * Added `valid?`, which tells whether an HTML string contains nothing that

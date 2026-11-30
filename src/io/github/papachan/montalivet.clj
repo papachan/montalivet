@@ -6,7 +6,7 @@
 (set! *warn-on-reflection* true)
 
 (defn version
-  "Returns the version of montalivet as a string, e.g. \"0.1.4\"."
+  "Returns the version of montalivet as a string, e.g. \"0.1.5\"."
   ^String []
   @impl/version)
 
@@ -158,7 +158,33 @@
   - `:preserve-relative-links` keep relative URLs as they are instead of
                  making them absolute. Still requires `:base-uri`.
   - `:pretty-print` boolean, default false.
-  - `:escape-mode` one of :base, :xhtml, :extended."
+  - `:escape-mode` one of :base, :xhtml, :extended.
+  - `:remove-empty` boolean, default false. Also removes the elements left
+                 with no content after cleaning: no text other than
+                 whitespace or `&nbsp;`, and no <img>, <br> or other void
+                 element. An inline element holding only whitespace, such
+                 as `<b> </b>` between two words, is unwrapped instead, so
+                 the space stays, unless the text next to it already has
+                 one. A <br> at the end of a block that has other
+                 content is removed too, since it shows nothing; a block
+                 holding only <br>, such as <p><br></p>, keeps it. Table
+                 cells (<td>, <th>) are kept.
+  - `:collapse-whitespace` boolean, default false. Collapses whitespace the
+                 way a browser renders it: each run of spaces, tabs and
+                 newlines becomes one space, a space that follows another
+                 is dropped, and spaces at the edges of block elements,
+                 around <br> and between blocks are removed. `&nbsp;` and
+                 the text of <pre> are kept as they are.
+  - `:preset`    options for a common source of HTML, merged under the
+                 other options. Tags and attributes you pass are added to
+                 the preset's, and other options replace its values.
+                 Presets:
+                 - `:word` HTML exported from Microsoft Word: same as
+                   `{:remove-tags [:span] :remove-empty true
+                     :collapse-whitespace true}`.
+
+  An unknown `:safelist`, `:escape-mode` or `:preset` throws an `ex-info`
+  listing the valid values."
   (^String [html] (clean html {}))
   (^String [html opts] (impl/clean html opts)))
 
