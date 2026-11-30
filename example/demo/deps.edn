@@ -1,0 +1,5 @@
+{:paths ["src"]
+ :deps  {org.clojure/clojure {:mvn/version "1.12.7"}
+         io.github.papachan/montalivet {:local/root "../../target/montalivet-0.1.5.jar"}}
+ :aliases
+ {:run-m {:main-opts ["-m" "app"]}}}
