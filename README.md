@@ -247,7 +247,7 @@ can be embedded safely. Returns a string.
 | `:preserve-relative-links`| `false`  | Keep relative URLs as they are. Still requires `:base-uri`. |
 | `:pretty-print`           | `false`  | Reformat the output.                                     |
 | `:escape-mode`            |          | `:base`, `:xhtml` or `:extended`.                        |
-| `:remove-empty`           | `false`  | Remove the elements left with no content: no text other than whitespace or `&nbsp;`, and no void element such as `<img>` or `<br>`. An inline element holding only whitespace is unwrapped, so the space stays. Table cells are kept. |
+| `:remove-empty`           | `false`  | Remove the elements left with no content: no text other than whitespace or `&nbsp;`, and no void element such as `<img>` or `<br>`. An inline element holding only whitespace is unwrapped, so the space stays. A `<br>` at the end of a block with other content is removed; `<p><br></p>` is kept. Table cells are kept. |
 | `:collapse-whitespace`    | `false`  | Collapse whitespace the way a browser renders it: one space for each run, no space after another, none at the edges of blocks or between them. `&nbsp;` and `<pre>` are kept. |
 | `:preset`                 |          | Options for a common source of HTML. `:word` (Microsoft Word export) is `{:remove-tags [:span] :remove-empty true :collapse-whitespace true}`. Tags and attributes you pass are added to the preset's, other options replace its values. |
 

@@ -118,7 +118,10 @@ Removes everything from the `html` string that is not allowed by a
                  element. An inline element holding only whitespace, such
                  as `<b> </b>` between two words, is unwrapped instead, so
                  the space stays, unless the text next to it already has
-                 one. Table cells (<td>, <th>) are kept.
+                 one. A <br> at the end of a block that has other
+                 content is removed too, since it shows nothing; a block
+                 holding only <br>, such as <p><br></p>, keeps it. Table
+                 cells (<td>, <th>) are kept.
   - `:collapse-whitespace` boolean, default false. Collapses whitespace the
                  way a browser renders it: each run of spaces, tabs and
                  newlines becomes one space, a space that follows another
@@ -135,7 +138,7 @@ Removes everything from the `html` string that is not allowed by a
 
   An unknown `:safelist`, `:escape-mode` or `:preset` throws an `ex-info`
   listing the valid values.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L143-L186">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L143-L189">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/escape-html">`escape-html`</a><a name="io.github.papachan.montalivet/escape-html"></a>
 ``` clojure
@@ -282,7 +285,7 @@ Returns true when the `html` string contains nothing that [[[`clean`](#io.github
   `:remove-attributes` and `:preserve-relative-links`, as in [[[`clean`](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean). There
   is no base URI, so relative links are only valid with
   `:preserve-relative-links`.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L188-L201">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L191-L204">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/version">`version`</a><a name="io.github.papachan.montalivet/version"></a>
 ``` clojure

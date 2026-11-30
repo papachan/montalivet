@@ -165,7 +165,10 @@
                  element. An inline element holding only whitespace, such
                  as `<b> </b>` between two words, is unwrapped instead, so
                  the space stays, unless the text next to it already has
-                 one. Table cells (<td>, <th>) are kept.
+                 one. A <br> at the end of a block that has other
+                 content is removed too, since it shows nothing; a block
+                 holding only <br>, such as <p><br></p>, keeps it. Table
+                 cells (<td>, <th>) are kept.
   - `:collapse-whitespace` boolean, default false. Collapses whitespace the
                  way a browser renders it: each run of spaces, tabs and
                  newlines becomes one space, a space that follows another

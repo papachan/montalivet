@@ -226,13 +226,69 @@
         (and (instance? TextNode next)
              (util/space-char? (first (.getWholeText ^TextNode next)))))))
 
-(defn- remove-empty!
-  "Removes the elements of `body` that have no content. An inline element
-  that holds whitespace, such as <b> </b> between two words, is unwrapped
-  instead, so the words stay apart, unless the text next to it already
-  has a space. Goes from the last element to the first, so a parent left
-  empty by its children is handled too."
+(defn- block?
+  "True when `n` is a block element, such as <p> or <div>."
+  [n]
+  (and (instance? Element n) (.isBlock (.tag ^Element n))))
+
+(defn- invisible?
+  "True when node `n` shows nothing: text of ordinary whitespace only, or
+  an inline element holding such text and no void element. A non-breaking
+  space shows, so it does not count."
+  [n]
+  (cond
+    (instance? TextNode n) (every? util/space-char? (.getWholeText ^TextNode n))
+    (instance? Element n)  (let [^Element el n]
+                             (and (not (block? el))
+                                  (not (void-element? el))
+                                  (every? util/space-char? (.wholeText el))
+                                  (not-any? void-element? (.getAllElements el))))
+    :else                  false))
+
+(defn- end-of-block
+  "The block element that `el` ends, when nothing visible follows `el` up
+  to the end of that block, going out through inline parents. nil
+  otherwise."
+  ^Element [^Element el]
+  (loop [^org.jsoup.nodes.Node n el]
+    (let [parent (.parent n)]
+      (cond
+        (not (every? invisible? (take-while some? (iterate #(.nextSibling ^org.jsoup.nodes.Node %)
+                                                           (.nextSibling n)))))
+        nil
+
+        (block? parent) parent
+        (nil? parent)   nil
+        :else           (recur parent)))))
+
+(defn- has-content?
+  "True when `block` shows something besides <br>: text other than
+  ordinary whitespace, or a void element such as <img>."
+  [^Element block]
+  (or (not-every? util/space-char? (.wholeText block))
+      (some #(and (void-element? %) (not= "br" (.normalName ^Element %)))
+            (.getAllElements block))))
+
+(defn- remove-trailing-br!
+  "Removes each <br> at the end of a block that has other content, where
+  it shows nothing. A block holding only <br>, such as <p><br></p>, keeps
+  it: there it makes a blank line. Goes from the last <br> to the first,
+  so a run of them at the end is removed."
   [^Element body]
+  (doseq [^Element br (rseq (vec (.select body "br")))]
+    (when-let [block (end-of-block br)]
+      (when (has-content? block)
+        (.remove br)))))
+
+(defn- remove-empty!
+  "Removes the elements of `body` that have no content, after the <br> at
+  the end of a block. An inline element that holds whitespace, such as
+  <b> </b> between two words, is unwrapped instead, so the words stay
+  apart, unless the text next to it already has a space. Goes from the
+  last element to the first, so a parent left empty by its children is
+  handled too."
+  [^Element body]
+  (remove-trailing-br! body)
   (doseq [^Element el (rseq (vec (rest (.getAllElements body))))]
     (when (empty-element? el)
       (if (and (.isInline (.tag el))
@@ -240,11 +296,6 @@
                (not (next-to-space? el)))
         (.unwrap el)
         (.remove el)))))
-
-(defn- block?
-  "True when `n` is a block element, such as <p> or <div>."
-  [n]
-  (and (instance? Element n) (.isBlock (.tag ^Element n))))
 
 (defn- collapse-whitespace!
   "Collapses whitespace in the text of `body` the way a browser renders it:

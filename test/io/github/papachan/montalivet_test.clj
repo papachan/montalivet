@@ -239,8 +239,8 @@
   (testing "a relative <base href> is resolved against :base-uri"
     (is (= "https://example.com/x/"
            (montalivet/base-uri
-            (montalivet/parse "<html><head><base href=\"/x/\"></head><body></body></html>"
-                              {:base-uri "https://example.com/a/"}))))))
+             (montalivet/parse "<html><head><base href=\"/x/\"></head><body></body></html>"
+                               {:base-uri "https://example.com/a/"}))))))
 
 (deftest clean-test
   (testing "scripts and event handlers are removed with the default :basic safelist"
@@ -300,6 +300,20 @@
     (is (= "<table><tbody><tr><td></td><td>x</td></tr></tbody></table>"
            (montalivet/clean "<table><tr><td></td><td>x</td></tr></table>"
                              {:safelist :relaxed :remove-empty true}))))
+  (testing ":remove-empty removes a <br> at the end of a block with content"
+    (is (= "<p>a</p>" (montalivet/clean "<p>a<br></p>" {:remove-empty true})))
+    (is (= "<p>a</p>" (montalivet/clean "<p>a<br><br></p>" {:remove-empty true})))
+    (testing "and leaves the whitespace around it to :collapse-whitespace"
+      (is (= "<p>a\n </p>" (montalivet/clean "<p>a<br>\n </p>" {:remove-empty true})))
+      (is (= "<p>a </p>" (montalivet/clean "<p>a<b><i><br> </i></b></p>" {:remove-empty true})))
+      (is (= "<p>a</p>" (montalivet/clean "<p>a<b><i><br> </i></b></p>"
+                                          {:remove-empty true :collapse-whitespace true})))))
+  (testing ":remove-empty keeps a <br> that shows"
+    (is (= "<p>a<br>b</p>" (montalivet/clean "<p>a<br>b</p>" {:remove-empty true})))
+    (is (= "<p>a<br>&nbsp;</p>" (montalivet/clean "<p>a<br>&nbsp;</p>" {:remove-empty true})))
+    (is (= "<p><br></p>" (montalivet/clean "<p><br></p>" {:remove-empty true})))
+    (is (= "<p><br><br></p>" (montalivet/clean "<p><br><br></p>" {:remove-empty true})))
+    (is (= "<p>a<br></p>" (montalivet/clean "<p>a<br></p>"))))
   (testing ":remove-empty does not double a space that is already there"
     (is (= "<p>Hello <i>x</i></p>"
            (montalivet/clean "<p>Hello <b> </b><i>x</i></p>" {:remove-empty true})))
@@ -363,6 +377,17 @@
   (testing "tags passed with a preset add to its tags"
     (is (= "<p>a b</p>"
            (montalivet/clean "<p><span>a</span> <i>b</i></p>" {:preset :word :remove-tags [:i]}))))
+  (testing ":preset :word leaves a plain paragraph when Word ends it with a nested <br>"
+    (let [word (str "<p class=\"MsoPlainText\"><span style=\"font-size: small;\">"
+                    "<span lang=\"ES-TRAD\" style=\"font-family: \" trebuchet=\"\">"
+                    "Two different kinds of trouble, ain't it, one you end up dead, the other dead and in hell."
+                    "</span></span><span style=\"font-size: small;\">"
+                    "<span lang=\"ES-TRAD\" style=\"font-family: \" trebuchet=\"\"><br />\n</span></span></p>")
+          out  (montalivet/clean word {:preset :word})]
+      (is (= "<p>Two different kinds of trouble, ain't it, one you end up dead, the other dead and in hell.</p>"
+             out))
+      (is (empty? (montalivet/select (montalivet/parse-fragment out) "p *"))
+          "the paragraph has no nested tags")))
   (testing "an unknown preset is rejected"
     (is (thrown? clojure.lang.ExceptionInfo
                  (montalivet/clean "<p>x</p>" {:preset :nope})))))
