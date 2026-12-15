@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-clojure -M:dev:test:runner $@
+clojure -M:dev:test:runner "$@"
