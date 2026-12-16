@@ -23,7 +23,7 @@
       (catch Exception e
         {:source source :error (ex-message e)}))))
 
-(defn- print-report [source {:keys [error target bytes-before bytes-after saved paragraphs]}]
+(defn- print-report [{:keys [error target bytes-before bytes-after saved paragraphs]} source]
   (if error
     (println (str "FAILED " source ": " error))
     (println (format "%s -> %s  %d -> %d bytes (%s saved), %d paragraphs"
@@ -39,7 +39,7 @@
     (let [_ (.mkdirs (io/file out-dir))
           reports (mapv (fn [source]
                           (doto (process-file source)
-                            (->> (print-report source))))
+                            (print-report source)))
                         args)]
       (shutdown-agents)
       (System/exit (if (some :error reports) 1 0)))))

@@ -1,6 +1,7 @@
 # Montalivet
 
 [![Clojars Project](https://img.shields.io/clojars/v/io.github.papachan/montalivet.svg)](https://clojars.org/io.github.papachan/montalivet)
+[![CI](https://github.com/papachan/montalivet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/papachan/montalivet/actions/workflows/ci.yml)
 
 ### Clojure HTML toolkit: parse, clean and escape, powered by jsoup.
 
