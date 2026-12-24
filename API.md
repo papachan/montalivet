@@ -41,7 +41,7 @@ Returns the value of attribute `k` of `el` as an absolute URL, resolved
 
   The URL is not checked: a `javascript:` link is returned as it is. Use
   [`clean`](#io.github.papachan.montalivet/clean) or [`valid?`](#io.github.papachan.montalivet/valid?) on untrusted markup.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L109-L119">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L110-L120">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/attr">`attr`</a><a name="io.github.papachan.montalivet/attr"></a>
 ``` clojure
@@ -51,7 +51,7 @@ Returns the value of attribute `k` of `el` as an absolute URL, resolved
 
 Returns the value of attribute `k` of `el`, or nil when it is absent.
   `k` can be a string or a keyword.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L103-L107">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L104-L108">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/attrs">`attrs`</a><a name="io.github.papachan.montalivet/attrs"></a>
 ``` clojure
@@ -60,7 +60,7 @@ Returns the value of attribute `k` of `el`, or nil when it is absent.
 ```
 
 Returns the attributes of `el` as a map of keyword to string.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L133-L136">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L134-L137">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/base-uri">`base-uri`</a><a name="io.github.papachan.montalivet/base-uri"></a>
 ``` clojure
@@ -76,7 +76,7 @@ Returns the base URI that `el` (a Document or any element) uses to
   or a Path without that option, the absolute path of the file. A `<base
   href>` tag in the document replaces it, resolved against it when it is
   relative.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L121-L131">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L122-L132">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/body-html">`body-html`</a><a name="io.github.papachan.montalivet/body-html"></a>
 ``` clojure
@@ -138,7 +138,7 @@ Removes everything from the `html` string that is not allowed by a
 
   An unknown `:safelist`, `:escape-mode` or `:preset` throws an `ex-info`
   listing the valid values.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L143-L189">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L144-L190">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/escape-html">`escape-html`</a><a name="io.github.papachan.montalivet/escape-html"></a>
 ``` clojure
@@ -150,8 +150,8 @@ Removes everything from the `html` string that is not allowed by a
 Escapes `s` so it is safe to embed as HTML text.
 
   Takes the same `:escape-mode` and `:pretty-print` options as [`parse`](#io.github.papachan.montalivet/parse)
-  (default :base).
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L58-L67">Source</a></sub></p>
+  (default :base). Returns nil when `s` is nil.
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L58-L68">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/jsoup-version">`jsoup-version`</a><a name="io.github.papachan.montalivet/jsoup-version"></a>
 ``` clojure
@@ -172,7 +172,7 @@ Returns the version of the jsoup library found on the classpath, as a
 ```
 
 Returns the markup of `el` itself, including its own tag.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L138-L141">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L139-L142">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/parse">`parse`</a><a name="io.github.papachan.montalivet/parse"></a>
 ``` clojure
@@ -229,7 +229,7 @@ Returns a vector of the elements of `doc` that match the CSS selector
 
   See https://jsoup.org/cookbook/extracting-data/selector-syntax for the
   selector syntax. An empty or invalid selector throws an exception.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L81-L90">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L82-L91">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/select-one">`select-one`</a><a name="io.github.papachan.montalivet/select-one"></a>
 ``` clojure
@@ -239,7 +239,7 @@ Returns a vector of the elements of `doc` that match the CSS selector
 
 Returns the first element of `doc` that matches the CSS selector `query`,
   or nil when nothing matches.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L92-L96">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L93-L97">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/text">`text`</a><a name="io.github.papachan.montalivet/text"></a>
 ``` clojure
@@ -248,7 +248,7 @@ Returns the first element of `doc` that matches the CSS selector `query`,
 ```
 
 Returns the combined, whitespace-normalised text of `el` and its children.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L98-L101">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L99-L102">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/unescape-html">`unescape-html`</a><a name="io.github.papachan.montalivet/unescape-html"></a>
 ``` clojure
@@ -259,13 +259,13 @@ Returns the combined, whitespace-normalised text of `el` and its children.
 
 Decodes the HTML entities in `s`: named (`&amp;`, `&copy;`), decimal
   (`&#66;`) and hexadecimal (`&#x41;`). Unknown entities are left as they
-  are. It reverses [`escape-html`](#io.github.papachan.montalivet/escape-html).
+  are. It reverses [`escape-html`](#io.github.papachan.montalivet/escape-html). Returns nil when `s` is nil.
 
   Options:
   - `:in-attribute` boolean, default false. Decodes `s` as an attribute
     value: a named entity without its `;` is then kept as it is when it is
     followed by `=` or by a letter or digit, as in the URL `a=1&copy=2`.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L69-L79">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L70-L80">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/valid?">`valid?`</a><a name="io.github.papachan.montalivet/valid?"></a>
 ``` clojure
@@ -285,7 +285,7 @@ Returns true when the `html` string contains nothing that [[[`clean`](#io.github
   `:remove-attributes` and `:preserve-relative-links`, as in [[[`clean`](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean). There
   is no base URI, so relative links are only valid with
   `:preserve-relative-links`.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L191-L204">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L192-L205">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/version">`version`</a><a name="io.github.papachan.montalivet/version"></a>
 ``` clojure

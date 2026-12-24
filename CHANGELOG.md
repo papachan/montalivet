@@ -2,6 +2,11 @@
 
 This is a history of changes to [montalivet](https://github.com/papachan/montalivet).
 
+#### 0.1.6 - 2026-12-24
+
+* `escape-html` and `unescape-html` now return nil when given nil.
+  `escape-html` used to return `""`, and `unescape-html` used to throw.
+
 #### 0.1.5 - 2026-11-30
 
 * Added the `:remove-empty` option to `clean`, which also removes the

@@ -116,7 +116,11 @@
     (is (= "a&nbsp;b" (montalivet/escape-html "a b" {:escape-mode :extended})))
     (is (= "a&#xa0;b" (montalivet/escape-html "a b" {:escape-mode :xhtml}))))
   (testing "non-ASCII text is kept as is with the default UTF-8 charset"
-    (is (= "café" (montalivet/escape-html "café" {:escape-mode :extended})))))
+    (is (= "café" (montalivet/escape-html "café" {:escape-mode :extended}))))
+  (testing "nil gives nil, and an empty string stays empty"
+    (is (nil? (montalivet/escape-html nil)))
+    (is (nil? (montalivet/escape-html nil {:escape-mode :xhtml})))
+    (is (= "" (montalivet/escape-html "")))))
 
 (deftest unescape-html-test
   (testing "named, decimal and hexadecimal entities are decoded"
@@ -127,6 +131,9 @@
     (is (= "&bogus;" (montalivet/unescape-html "&bogus;")))
     (is (= "hello" (montalivet/unescape-html "hello")))
     (is (= "" (montalivet/unescape-html ""))))
+  (testing "nil gives nil"
+    (is (nil? (montalivet/unescape-html nil)))
+    (is (nil? (montalivet/unescape-html nil {:in-attribute true}))))
   (testing ":in-attribute keeps an entity without ; that is followed by ="
     (is (= "a=1\u00a9=2" (montalivet/unescape-html "a=1&copy=2")))
     (is (= "a=1&copy=2" (montalivet/unescape-html "a=1&copy=2" {:in-attribute true}))))

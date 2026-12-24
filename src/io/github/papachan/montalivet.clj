@@ -59,24 +59,25 @@
   "Escapes `s` so it is safe to embed as HTML text.
 
   Takes the same `:escape-mode` and `:pretty-print` options as `parse`
-  (default :base)."
+  (default :base). Returns nil when `s` is nil."
   (^String [s] (escape-html s {}))
   (^String [s opts]
-   (let [^Document doc (impl/parse "" (assoc opts :escape-mode (:escape-mode opts :base)))
-         ^Document$OutputSettings settings (impl/output-settings doc)]
-     (impl/escape-html s settings))))
+   (when s
+     (let [^Document doc (impl/parse "" (assoc opts :escape-mode (:escape-mode opts :base)))
+           ^Document$OutputSettings settings (impl/output-settings doc)]
+       (impl/escape-html s settings)))))
 
 (defn unescape-html
   "Decodes the HTML entities in `s`: named (`&amp;`, `&copy;`), decimal
   (`&#66;`) and hexadecimal (`&#x41;`). Unknown entities are left as they
-  are. It reverses `escape-html`.
+  are. It reverses `escape-html`. Returns nil when `s` is nil.
 
   Options:
   - `:in-attribute` boolean, default false. Decodes `s` as an attribute
     value: a named entity without its `;` is then kept as it is when it is
     followed by `=` or by a letter or digit, as in the URL `a=1&copy=2`."
   (^String [s] (unescape-html s {}))
-  (^String [s opts] (impl/unescape-html s opts)))
+  (^String [s opts] (when s (impl/unescape-html s opts))))
 
 (defn select
   "Returns a vector of the elements of `doc` that match the CSS selector
