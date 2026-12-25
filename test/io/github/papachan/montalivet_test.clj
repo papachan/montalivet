@@ -216,6 +216,29 @@
     (testing "outer-html includes the element's own tag"
       (is (= "<a href=\"/1\" title=\"one\">One</a>" (montalivet/outer-html a))))))
 
+(deftest inner-html-test
+  (let [doc (montalivet/parse "<div><b>A</b> &amp; <i>B</i></div><p></p>")]
+    (testing "the contents without the element's own tag"
+      (is (= "<b>A</b> &amp; <i>B</i>"
+             (montalivet/inner-html (montalivet/select-one doc "div")))))
+    (testing "an empty element gives an empty string"
+      (is (= "" (montalivet/inner-html (montalivet/select-one doc "p")))))
+    (testing "the body gives the same markup as body-html"
+      (is (= (montalivet/body-html doc)
+             (montalivet/inner-html (montalivet/select-one doc "body")))))
+    (testing "a Document gives the whole document"
+      (is (= (montalivet/outer-html doc) (montalivet/inner-html doc)))))
+  (testing "script contents are not escaped"
+    (is (= "if (a < b && c) {}"
+           (-> (montalivet/parse "<script>if (a < b && c) {}</script>")
+               (montalivet/select-one "script")
+               montalivet/inner-html))))
+  (testing "follows the :pretty-print option of parse"
+    (is (= "<p>a</p><p>b</p>"
+           (-> (montalivet/parse "<div><p>a</p><p>b</p></div>" {:pretty-print false})
+               (montalivet/select-one "div")
+               montalivet/inner-html)))))
+
 (deftest base-uri-test
   (let [html "<p><a href=\"y\">y</a></p>"]
     (testing "nil when the document has no base URI"

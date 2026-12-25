@@ -146,6 +146,10 @@
            (transient {})
            (.attributes el))))
 
+(defn inner-html
+  ^String [^Element el]
+  (.html el))
+
 (defn outer-html
   ^String [^Element el]
   (.outerHtml el))

@@ -7,6 +7,7 @@
     -  [`body-html`](#io.github.papachan.montalivet/body-html) - Returns the inner HTML of the document body as a string.
     -  [`clean`](#io.github.papachan.montalivet/clean) - Removes everything from the <code>html</code> string that is not allowed by a safelist, so that untrusted markup can be embedded safely.
     -  [`escape-html`](#io.github.papachan.montalivet/escape-html) - Escapes <code>s</code> so it is safe to embed as HTML text.
+    -  [`inner-html`](#io.github.papachan.montalivet/inner-html) - Returns the markup inside <code>el</code>, without its own tag.
     -  [`jsoup-version`](#io.github.papachan.montalivet/jsoup-version) - Returns the version of the jsoup library found on the classpath, as a string.
     -  [`outer-html`](#io.github.papachan.montalivet/outer-html) - Returns the markup of <code>el</code> itself, including its own tag.
     -  [`parse`](#io.github.papachan.montalivet/parse) - Parses <code>input</code> as a full HTML document and returns a jsoup Document.
@@ -138,7 +139,7 @@ Removes everything from the `html` string that is not allowed by a
 
   An unknown `:safelist`, `:escape-mode` or `:preset` throws an `ex-info`
   listing the valid values.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L144-L190">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L154-L200">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/escape-html">`escape-html`</a><a name="io.github.papachan.montalivet/escape-html"></a>
 ``` clojure
@@ -152,6 +153,20 @@ Escapes `s` so it is safe to embed as HTML text.
   Takes the same `:escape-mode` and `:pretty-print` options as [`parse`](#io.github.papachan.montalivet/parse)
   (default :base). Returns nil when `s` is nil.
 <p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L58-L68">Source</a></sub></p>
+
+## <a name="io.github.papachan.montalivet/inner-html">`inner-html`</a><a name="io.github.papachan.montalivet/inner-html"></a>
+``` clojure
+
+(inner-html el)
+```
+
+Returns the markup inside `el`, without its own tag. Returns "" when
+  `el` is empty. For a Document, this is the markup of the whole document:
+  use [`body-html`](#io.github.papachan.montalivet/body-html) for the contents of the body.
+
+  The output follows the `:pretty-print` and `:escape-mode` options given
+  to [`parse`](#io.github.papachan.montalivet/parse).
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L139-L147">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/jsoup-version">`jsoup-version`</a><a name="io.github.papachan.montalivet/jsoup-version"></a>
 ``` clojure
@@ -172,7 +187,7 @@ Returns the version of the jsoup library found on the classpath, as a
 ```
 
 Returns the markup of `el` itself, including its own tag.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L139-L142">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L149-L152">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/parse">`parse`</a><a name="io.github.papachan.montalivet/parse"></a>
 ``` clojure
@@ -285,7 +300,7 @@ Returns true when the `html` string contains nothing that [[[`clean`](#io.github
   `:remove-attributes` and `:preserve-relative-links`, as in [[[`clean`](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean). There
   is no base URI, so relative links are only valid with
   `:preserve-relative-links`.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L192-L205">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L202-L215">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/version">`version`</a><a name="io.github.papachan.montalivet/version"></a>
 ``` clojure

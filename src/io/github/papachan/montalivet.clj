@@ -136,6 +136,16 @@
   [^Element el]
   (impl/attrs el))
 
+(defn inner-html
+  "Returns the markup inside `el`, without its own tag. Returns \"\" when
+  `el` is empty. For a Document, this is the markup of the whole document:
+  use `body-html` for the contents of the body.
+
+  The output follows the `:pretty-print` and `:escape-mode` options given
+  to `parse`."
+  ^String [^Element el]
+  (impl/inner-html el))
+
 (defn outer-html
   "Returns the markup of `el` itself, including its own tag."
   ^String [^Element el]

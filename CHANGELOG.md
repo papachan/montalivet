@@ -4,6 +4,8 @@ This is a history of changes to [montalivet](https://github.com/papachan/montali
 
 #### 0.1.6 - 2026-12-24
 
+* Added `inner-html`, which returns the markup inside an element, without
+  the element's own tag.
 * `escape-html` and `unescape-html` now return nil when given nil.
   `escape-html` used to return `""`, and `unescape-html` used to throw.
 

@@ -314,11 +314,15 @@ searched. An empty or invalid selector throws an exception.
 | `(m/abs-url el k)`  | Attribute `k` as an absolute URL, resolved against the document's `:base-uri`, or `nil`. |
 | `(m/base-uri el)`   | The base URI used by `abs-url`, or `nil`.                 |
 | `(m/attrs el)`      | All attributes as a map of keyword to string.             |
+| `(m/inner-html el)` | The markup inside the element, without its tag.            |
 | `(m/outer-html el)` | The element's own markup, including its tag.              |
 
 ```clj
 (m/attrs (m/select-one doc "div"))
 ;; => {:id "a", :class "x y"}
+
+(m/inner-html (m/select-one doc "a"))
+;; => "One"
 
 (m/outer-html (m/select-one doc "a"))
 ;; => "<a href=\"/1\" title=\"one\">One</a>"
