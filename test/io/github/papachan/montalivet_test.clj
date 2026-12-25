@@ -282,6 +282,38 @@
         (montalivet/raw-text (montalivet/select-one doc "div"))
         (is (= before (montalivet/outer-html doc)))))))
 
+(deftest data-test
+  (let [data (fn [html query]
+               (-> (montalivet/parse html)
+                   (montalivet/select-one query)
+                   montalivet/data))]
+    (testing "the contents of a script or style, unchanged"
+      (is (= "\n if (a < b && c) {}\n"
+             (data "<script>\n if (a < b && c) {}\n</script>" "script")))
+      (is (= "a > b { color: red }"
+             (data "<style>a > b { color: red }</style>" "style")))
+      (is (= "{\"a\": \"x &amp; y\"}"
+             (data "<script type=\"application/ld+json\">{\"a\": \"x &amp; y\"}</script>"
+                   "script"))
+          "entities are not decoded"))
+    (testing "on another element, the scripts, styles and comments inside it"
+      (is (= "var x;b {} note "
+             (data "<div>a<script>var x;</script><p><style>b {}</style></p><!-- note --></div>"
+                   "div"))))
+    (testing "an empty string when there is no data"
+      (is (= "" (data "<p>Hi</p>" "p")))
+      (is (= "" (data "<script src=\"a.js\"></script>" "script"))))))
+
+(deftest title-test
+  (testing "decodes entities and normalises whitespace"
+    (is (= "A & B"
+           (montalivet/title (montalivet/parse "<title>  A &amp;\n  B </title><p>x</p>")))))
+  (testing "nil when the title is absent or empty"
+    (is (nil? (montalivet/title (montalivet/parse "<p>x</p>"))))
+    (is (nil? (montalivet/title (montalivet/parse "<title> </title>")))))
+  (testing "the title of an svg is not the title of the document"
+    (is (nil? (montalivet/title (montalivet/parse "<svg><title>Icon</title></svg>"))))))
+
 (deftest inner-html-test
   (let [doc (montalivet/parse "<div><b>A</b> &amp; <i>B</i></div><p></p>")]
     (testing "the contents without the element's own tag"

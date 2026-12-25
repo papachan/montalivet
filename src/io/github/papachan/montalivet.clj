@@ -132,6 +132,20 @@
   ^String [^Element el]
   (impl/raw-text el))
 
+(defn data
+  "Returns the contents of a `<script>` or `<style>` element, which the text
+  readers skip, exactly as they are in the HTML. On any other element, it
+  combines the contents of the scripts, styles and comments inside it.
+  Returns \"\" when there are none."
+  ^String [^Element el]
+  (impl/data el))
+
+(defn title
+  "Returns the whitespace-normalised text of the `<title>` of `doc`, or nil
+  when it is absent or empty. jsoup returns \"\" in both cases."
+  ^String [^Document doc]
+  (impl/title doc))
+
 (defn attr
   "Returns the value of attribute `k` of `el`, or nil when it is absent.
   `k` can be a string or a keyword."

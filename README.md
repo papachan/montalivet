@@ -313,6 +313,8 @@ searched. An empty or invalid selector throws an exception.
 | `(m/own-text el)`   | The text directly inside the element, without its children's text. |
 | `(m/whole-text el)` | The element's text with whitespace kept, and `<br>` as a newline. |
 | `(m/raw-text el)`   | The text directly inside the element, with whitespace kept and special characters escaped. |
+| `(m/data el)`       | The contents of a `<script>` or `<style>`, which the text readers skip. |
+| `(m/title doc)`     | The title of the document, or `nil`.                      |
 | `(m/attr el k)`     | The value of attribute `k` (string or keyword), or `nil`. |
 | `(m/abs-url el k)`  | Attribute `k` as an absolute URL, resolved against the document's `:base-uri`, or `nil`. |
 | `(m/base-uri el)`   | The base URI used by `abs-url`, or `nil`.                 |
@@ -336,6 +338,12 @@ searched. An empty or invalid selector throws an exception.
 
 (m/raw-text (m/select-one (m/parse "<p>  a   &amp;  <b>x</b> b </p>") "p"))
 ;; => "  a   &amp;   b "
+
+(m/data (m/select-one (m/parse "<script>var x = 1;</script>") "script"))
+;; => "var x = 1;"
+
+(m/title (m/parse "<title>Home</title><p>Hi</p>"))
+;; => "Home"
 
 (m/inner-html (m/select-one doc "a"))
 ;; => "One"

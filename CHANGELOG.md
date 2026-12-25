@@ -12,6 +12,10 @@ This is a history of changes to [montalivet](https://github.com/papachan/montali
   with whitespace kept, and each `<br>` as a newline.
 * Added `raw-text`, which returns the text directly inside an element with
   whitespace kept and special characters escaped.
+* Added `data`, which returns the contents of a `<script>` or `<style>`
+  element.
+* Added `title`, which returns the title of a document, or `nil` when it has
+  none.
 * `escape-html` and `unescape-html` now return nil when given nil.
   `escape-html` used to return `""`, and `unescape-html` used to throw.
 

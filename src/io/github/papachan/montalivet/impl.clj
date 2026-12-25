@@ -142,6 +142,15 @@
       (.appendChild holder (TextNode. (.getWholeText node))))
     (.html holder)))
 
+(defn data
+  ^String [^Element el]
+  (.data el))
+
+(defn title
+  "Title of `doc`, or nil when it has none. jsoup returns \"\" then."
+  ^String [^Document doc]
+  (not-empty (.title doc)))
+
 (defn attr
   "Value of attribute `k` on `el`, or nil when it is not present."
   ^String [^Element el ^String k]
