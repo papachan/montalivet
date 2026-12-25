@@ -97,9 +97,40 @@
   (impl/select-one doc query))
 
 (defn text
-  "Returns the combined, whitespace-normalised text of `el` and its children."
+  "Returns the combined, whitespace-normalised text of `el` and its children.
+  Whitespace inside `<pre>` and `<textarea>` is kept."
   ^String [^Element el]
   (impl/text el))
+
+(defn own-text
+  "Returns the whitespace-normalised text directly inside `el`, without the
+  text of its child elements. Returns \"\" when `el` has no text of its own.
+  Whitespace inside `<pre>` and `<textarea>` is kept.
+
+  The contents of `<script>` and `<style>` are data, not text, so they are
+  never included, even when `el` is the `<script>` or `<style>` itself."
+  ^String [^Element el]
+  (impl/own-text el))
+
+(defn whole-text
+  "Returns the text of `el` and its children with its whitespace kept as it
+  is in the HTML, and each `<br>` as a newline. Entities are decoded. The
+  contents of `<script>` and `<style>` are not included."
+  ^String [^Element el]
+  (impl/whole-text el))
+
+(defn raw-text
+  "Returns the text directly inside `el` as HTML source: whitespace is kept
+  and special characters are escaped, as in `a &amp; b`. Like `own-text`,
+  it skips child elements, `<br>` included, and the contents of `<script>`
+  and `<style>`.
+
+  jsoup decodes entities when it parses, so they are escaped again here,
+  following the `:escape-mode` given to `parse`. An entity can therefore be
+  written differently from the original: `&#38;` comes back as `&amp;`, and
+  `&copy;` as the character itself."
+  ^String [^Element el]
+  (impl/raw-text el))
 
 (defn attr
   "Returns the value of attribute `k` of `el`, or nil when it is absent.

@@ -120,6 +120,28 @@
   ^String [^Element el]
   (.text el))
 
+(defn own-text
+  ^String [^Element el]
+  (.ownText el))
+
+(defn whole-text
+  ^String [^Element el]
+  (.wholeText el))
+
+(defn raw-text
+  "Text nodes directly inside `el`, escaped again and with their whitespace.
+  They are copied to a scratch document without pretty-printing, so the
+  document of `el` and its settings do not change."
+  ^String [^Element el]
+  (let [scratch (Document. "")
+        holder  (.appendElement scratch "span")]
+    (when-let [doc (.ownerDocument el)]
+      (.outputSettings scratch (.clone (.outputSettings doc))))
+    (.prettyPrint (.outputSettings scratch) false)
+    (doseq [^TextNode node (.textNodes el)]
+      (.appendChild holder (TextNode. (.getWholeText node))))
+    (.html holder)))
+
 (defn attr
   "Value of attribute `k` on `el`, or nil when it is not present."
   ^String [^Element el ^String k]

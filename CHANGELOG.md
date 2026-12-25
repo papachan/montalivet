@@ -2,10 +2,16 @@
 
 This is a history of changes to [montalivet](https://github.com/papachan/montalivet).
 
-#### 0.1.6 - 2026-12-24
+#### 0.1.6 - 2026-12-25
 
 * Added `inner-html`, which returns the markup inside an element, without
   the element's own tag.
+* Added `own-text`, which returns the text directly inside an element,
+  without the text of its child elements.
+* Added `whole-text`, which returns the text of an element and its children
+  with whitespace kept, and each `<br>` as a newline.
+* Added `raw-text`, which returns the text directly inside an element with
+  whitespace kept and special characters escaped.
 * `escape-html` and `unescape-html` now return nil when given nil.
   `escape-html` used to return `""`, and `unescape-html` used to throw.
 

@@ -216,6 +216,72 @@
     (testing "outer-html includes the element's own tag"
       (is (= "<a href=\"/1\" title=\"one\">One</a>" (montalivet/outer-html a))))))
 
+(deftest own-text-test
+  (let [own-text (fn [html query]
+                   (-> (montalivet/parse html)
+                       (montalivet/select-one query)
+                       montalivet/own-text))]
+    (testing "skips the text of child elements"
+      (is (= "Hello now!" (own-text "<p>Hello <b>there</b> now!</p>" "p"))))
+    (testing "decodes entities and collapses whitespace"
+      (is (= "a & b" (own-text "<p>  a   &amp;  <b>x</b> b </p>" "p"))))
+    (testing "an empty string when the element has no text of its own"
+      (is (= "" (own-text "<p><b>Hi</b></p>" "p")))
+      (is (= "" (own-text "<p></p>" "p"))))
+    (testing "skips a script or style inside the element"
+      (is (= "Price: $20"
+             (own-text "<div>Price: <script>var x = 1;</script>$20</div>" "div")))
+      (is (= "Price: $20"
+             (own-text "<div>Price: <style>b { color: red }</style>$20</div>" "div"))))
+    (testing "a script or style has no text of its own, its contents are data"
+      (is (= "" (own-text "<script>var x = 1;</script>" "script")))
+      (is (= "" (own-text "<style>b { color: red }</style>" "style"))))))
+
+(deftest whole-text-test
+  (let [whole-text (fn [html query]
+                     (-> (montalivet/parse html)
+                         (montalivet/select-one query)
+                         montalivet/whole-text))]
+    (testing "a br becomes a newline"
+      (is (= "12 Main St\nParis" (whole-text "<p>12 Main St<br>Paris</p>" "p"))))
+    (testing "keeps whitespace, decodes entities and includes the children"
+      (is (= "  a   &  x b " (whole-text "<p>  a   &amp;  <b>x</b> b </p>" "p"))))
+    (testing "an empty element gives an empty string"
+      (is (= "" (whole-text "<p></p>" "p"))))
+    (testing "skips the contents of script and style"
+      (is (= "ab" (whole-text "<div>a<script>var x = 1;</script>b</div>" "div")))
+      (is (= "" (whole-text "<style>b { color: red }</style>" "style"))))))
+
+(deftest raw-text-test
+  (let [raw-text (fn [html query & [opts]]
+                   (-> (montalivet/parse html (or opts {}))
+                       (montalivet/select-one query)
+                       montalivet/raw-text))]
+    (testing "keeps whitespace and escaping, and skips child elements"
+      (is (= "  a   &amp;   b " (raw-text "<p>  a   &amp;  <b>x</b> b </p>" "p"))))
+    (testing "quotes are left alone"
+      (is (= "say \"hi\" &lt;b&gt;" (raw-text "<p>say \"hi\" &lt;b&gt;</p>" "p"))))
+    (testing "entities are written again, following :escape-mode"
+      (is (= "&amp;" (raw-text "<p>&#38;</p>" "p")))
+      (is (= "\u00a9" (raw-text "<p>&copy;</p>" "p")))
+      (is (= "a&nbsp;b" (raw-text "<p>a&nbsp;b</p>" "p")))
+      (is (= "a&#xa0;b" (raw-text "<p>a&nbsp;b</p>" "p" {:escape-mode :xhtml}))))
+    (testing "escapes like inner-html"
+      (doseq [mode [:base :xhtml :extended]]
+        (let [p (-> (montalivet/parse "<p>a&nbsp;&lt;&copy; &quot;&eacute;&amp;</p>"
+                                      {:escape-mode mode :pretty-print false})
+                    (montalivet/select-one "p"))]
+          (is (= (montalivet/inner-html p) (montalivet/raw-text p)) mode))))
+    (testing "an empty string when the element has no text of its own"
+      (is (= "" (raw-text "<p><b>Hi</b></p>" "p")))
+      (is (= "" (raw-text "<script>var x = 1;</script>" "script")))
+      (is (= "" (raw-text "<style>b { color: red }</style>" "style"))))
+    (testing "does not change the document"
+      (let [doc    (montalivet/parse "<div>  a <p>b</p> c </div>")
+            before (montalivet/outer-html doc)]
+        (montalivet/raw-text (montalivet/select-one doc "div"))
+        (is (= before (montalivet/outer-html doc)))))))
+
 (deftest inner-html-test
   (let [doc (montalivet/parse "<div><b>A</b> &amp; <i>B</i></div><p></p>")]
     (testing "the contents without the element's own tag"

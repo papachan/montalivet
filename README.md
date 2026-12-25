@@ -310,6 +310,9 @@ searched. An empty or invalid selector throws an exception.
 | Function            | Returns                                                   |
 |---------------------|-----------------------------------------------------------|
 | `(m/text el)`       | The element's text, with entities decoded.                |
+| `(m/own-text el)`   | The text directly inside the element, without its children's text. |
+| `(m/whole-text el)` | The element's text with whitespace kept, and `<br>` as a newline. |
+| `(m/raw-text el)`   | The text directly inside the element, with whitespace kept and special characters escaped. |
 | `(m/attr el k)`     | The value of attribute `k` (string or keyword), or `nil`. |
 | `(m/abs-url el k)`  | Attribute `k` as an absolute URL, resolved against the document's `:base-uri`, or `nil`. |
 | `(m/base-uri el)`   | The base URI used by `abs-url`, or `nil`.                 |
@@ -320,6 +323,19 @@ searched. An empty or invalid selector throws an exception.
 ```clj
 (m/attrs (m/select-one doc "div"))
 ;; => {:id "a", :class "x y"}
+
+(-> (m/parse "<p>Hello <b>there</b> now!</p>")
+    (m/select-one "p")
+    m/own-text)
+;; => "Hello now!"
+
+(-> (m/parse "<p>12 Main St<br>Paris</p>")
+    (m/select-one "p")
+    m/whole-text)
+;; => "12 Main St\nParis"
+
+(m/raw-text (m/select-one (m/parse "<p>  a   &amp;  <b>x</b> b </p>") "p"))
+;; => "  a   &amp;   b "
 
 (m/inner-html (m/select-one doc "a"))
 ;; => "One"

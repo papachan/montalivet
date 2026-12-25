@@ -10,14 +10,17 @@
     -  [`inner-html`](#io.github.papachan.montalivet/inner-html) - Returns the markup inside <code>el</code>, without its own tag.
     -  [`jsoup-version`](#io.github.papachan.montalivet/jsoup-version) - Returns the version of the jsoup library found on the classpath, as a string.
     -  [`outer-html`](#io.github.papachan.montalivet/outer-html) - Returns the markup of <code>el</code> itself, including its own tag.
+    -  [`own-text`](#io.github.papachan.montalivet/own-text) - Returns the whitespace-normalised text directly inside <code>el</code>, without the text of its child elements.
     -  [`parse`](#io.github.papachan.montalivet/parse) - Parses <code>input</code> as a full HTML document and returns a jsoup Document.
     -  [`parse-fragment`](#io.github.papachan.montalivet/parse-fragment) - Parses the <code>html</code> string as a fragment of a document body, and returns a jsoup Document whose body holds the fragment.
+    -  [`raw-text`](#io.github.papachan.montalivet/raw-text) - Returns the text directly inside <code>el</code> as HTML source: whitespace is kept and special characters are escaped, as in <code>a &amp;amp; b</code>.
     -  [`select`](#io.github.papachan.montalivet/select) - Returns a vector of the elements of <code>doc</code> that match the CSS selector <code>query</code>, in document order.
     -  [`select-one`](#io.github.papachan.montalivet/select-one) - Returns the first element of <code>doc</code> that matches the CSS selector <code>query</code>, or nil when nothing matches.
     -  [`text`](#io.github.papachan.montalivet/text) - Returns the combined, whitespace-normalised text of <code>el</code> and its children.
     -  [`unescape-html`](#io.github.papachan.montalivet/unescape-html) - Decodes the HTML entities in <code>s</code>: named (<code>&amp;amp;</code>, <code>&amp;copy;</code>), decimal (<code>&amp;#66;</code>) and hexadecimal (<code>&amp;#x41;</code>).
     -  [`valid?`](#io.github.papachan.montalivet/valid?) - Returns true when the <code>html</code> string contains nothing that <code>clean</code> would remove with the same safelist, so it can be used as it is.
     -  [`version`](#io.github.papachan.montalivet/version) - Returns the version of montalivet as a string, e.g.
+    -  [`whole-text`](#io.github.papachan.montalivet/whole-text) - Returns the text of <code>el</code> and its children with its whitespace kept as it is in the HTML, and each <code>&lt;br&gt;</code> as a newline.
 
 -----
 # <a name="io.github.papachan.montalivet">io.github.papachan.montalivet</a>
@@ -42,7 +45,7 @@ Returns the value of attribute `k` of `el` as an absolute URL, resolved
 
   The URL is not checked: a `javascript:` link is returned as it is. Use
   [`clean`](#io.github.papachan.montalivet/clean) or [`valid?`](#io.github.papachan.montalivet/valid?) on untrusted markup.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L110-L120">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L141-L151">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/attr">`attr`</a><a name="io.github.papachan.montalivet/attr"></a>
 ``` clojure
@@ -52,7 +55,7 @@ Returns the value of attribute `k` of `el` as an absolute URL, resolved
 
 Returns the value of attribute `k` of `el`, or nil when it is absent.
   `k` can be a string or a keyword.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L104-L108">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L135-L139">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/attrs">`attrs`</a><a name="io.github.papachan.montalivet/attrs"></a>
 ``` clojure
@@ -61,7 +64,7 @@ Returns the value of attribute `k` of `el`, or nil when it is absent.
 ```
 
 Returns the attributes of `el` as a map of keyword to string.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L134-L137">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L165-L168">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/base-uri">`base-uri`</a><a name="io.github.papachan.montalivet/base-uri"></a>
 ``` clojure
@@ -77,7 +80,7 @@ Returns the base URI that `el` (a Document or any element) uses to
   or a Path without that option, the absolute path of the file. A `<base
   href>` tag in the document replaces it, resolved against it when it is
   relative.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L122-L132">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L153-L163">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/body-html">`body-html`</a><a name="io.github.papachan.montalivet/body-html"></a>
 ``` clojure
@@ -139,7 +142,7 @@ Removes everything from the `html` string that is not allowed by a
 
   An unknown `:safelist`, `:escape-mode` or `:preset` throws an `ex-info`
   listing the valid values.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L154-L200">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L185-L231">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/escape-html">`escape-html`</a><a name="io.github.papachan.montalivet/escape-html"></a>
 ``` clojure
@@ -166,7 +169,7 @@ Returns the markup inside `el`, without its own tag. Returns "" when
 
   The output follows the `:pretty-print` and `:escape-mode` options given
   to [`parse`](#io.github.papachan.montalivet/parse).
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L139-L147">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L170-L178">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/jsoup-version">`jsoup-version`</a><a name="io.github.papachan.montalivet/jsoup-version"></a>
 ``` clojure
@@ -187,7 +190,21 @@ Returns the version of the jsoup library found on the classpath, as a
 ```
 
 Returns the markup of `el` itself, including its own tag.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L149-L152">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L180-L183">Source</a></sub></p>
+
+## <a name="io.github.papachan.montalivet/own-text">`own-text`</a><a name="io.github.papachan.montalivet/own-text"></a>
+``` clojure
+
+(own-text el)
+```
+
+Returns the whitespace-normalised text directly inside `el`, without the
+  text of its child elements. Returns "" when `el` has no text of its own.
+  Whitespace inside `<pre>` and `<textarea>` is kept.
+
+  The contents of `<script>` and `<style>` are data, not text, so they are
+  never included, even when `el` is the `<script>` or `<style>` itself.
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L105-L113">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/parse">`parse`</a><a name="io.github.papachan.montalivet/parse"></a>
 ``` clojure
@@ -231,6 +248,23 @@ Parses the `html` string as a fragment of a document body, and returns
   Options: `:pretty-print`, `:escape-mode` and `:base-uri`, as in [[[`parse`](#io.github.papachan.montalivet/parse)](#io.github.papachan.montalivet/parse)](#io.github.papachan.montalivet/parse).
 <p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L42-L51">Source</a></sub></p>
 
+## <a name="io.github.papachan.montalivet/raw-text">`raw-text`</a><a name="io.github.papachan.montalivet/raw-text"></a>
+``` clojure
+
+(raw-text el)
+```
+
+Returns the text directly inside `el` as HTML source: whitespace is kept
+  and special characters are escaped, as in `a &amp; b`. Like [`own-text`](#io.github.papachan.montalivet/own-text),
+  it skips child elements, `<br>` included, and the contents of `<script>`
+  and `<style>`.
+
+  jsoup decodes entities when it parses, so they are escaped again here,
+  following the `:escape-mode` given to [`parse`](#io.github.papachan.montalivet/parse). An entity can therefore be
+  written differently from the original: `&#38;` comes back as `&amp;`, and
+  `&copy;` as the character itself.
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L122-L133">Source</a></sub></p>
+
 ## <a name="io.github.papachan.montalivet/select">`select`</a><a name="io.github.papachan.montalivet/select"></a>
 ``` clojure
 
@@ -263,7 +297,8 @@ Returns the first element of `doc` that matches the CSS selector `query`,
 ```
 
 Returns the combined, whitespace-normalised text of `el` and its children.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L99-L102">Source</a></sub></p>
+  Whitespace inside `<pre>` and `<textarea>` is kept.
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L99-L103">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/unescape-html">`unescape-html`</a><a name="io.github.papachan.montalivet/unescape-html"></a>
 ``` clojure
@@ -300,7 +335,7 @@ Returns true when the `html` string contains nothing that [[[`clean`](#io.github
   `:remove-attributes` and `:preserve-relative-links`, as in [[[`clean`](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean)](#io.github.papachan.montalivet/clean). There
   is no base URI, so relative links are only valid with
   `:preserve-relative-links`.
-<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L202-L215">Source</a></sub></p>
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L233-L246">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/version">`version`</a><a name="io.github.papachan.montalivet/version"></a>
 ``` clojure
@@ -310,3 +345,14 @@ Returns true when the `html` string contains nothing that [[[`clean`](#io.github
 
 Returns the version of montalivet as a string, e.g. "0.1.5".
 <p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L8-L11">Source</a></sub></p>
+
+## <a name="io.github.papachan.montalivet/whole-text">`whole-text`</a><a name="io.github.papachan.montalivet/whole-text"></a>
+``` clojure
+
+(whole-text el)
+```
+
+Returns the text of `el` and its children with its whitespace kept as it
+  is in the HTML, and each `<br>` as a newline. Entities are decoded. The
+  contents of `<script>` and `<style>` are not included.
+<p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L115-L120">Source</a></sub></p>
