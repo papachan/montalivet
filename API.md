@@ -367,7 +367,7 @@ Returns true when the `html` string contains nothing that [[[`clean`](#io.github
 (version)
 ```
 
-Returns the version of montalivet as a string, e.g. "0.1.5".
+Returns the version of montalivet as a string, e.g. "0.1.6".
 <p><sub><a href="https://github.com/papachan/montalivet/blob/main/src\io\github\papachan\montalivet.clj#L8-L11">Source</a></sub></p>
 
 ## <a name="io.github.papachan.montalivet/whole-text">`whole-text`</a><a name="io.github.papachan.montalivet/whole-text"></a>
