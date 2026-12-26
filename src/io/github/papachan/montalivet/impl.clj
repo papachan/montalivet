@@ -51,6 +51,11 @@
       (.escapeMode settings (escape-mode escape-mode-key))))
   doc)
 
+(defn- file-uri
+  "Location of `path` as a URI string, e.g. \"file:///home/me/page.html\"."
+  ^String [^java.nio.file.Path path]
+  (str (.toUri path)))
+
 (defn- parse-input
   "Parses `input` (a String, File, Path or InputStream) into a Document.
   Without a :charset, jsoup detects it from a BOM or a meta tag, falling
@@ -63,16 +68,15 @@
       (string? input)
       (Jsoup/parse ^String input base)
 
-      ;; Without a base URI, jsoup uses the location of the file.
+      ;; jsoup defaults to the plain path of the file. That is not a URL, so
+      ;; relative links could not be resolved against it.
       (instance? java.io.File input)
-      (if base-uri
-        (Jsoup/parse ^java.io.File input cs base-uri)
-        (Jsoup/parse ^java.io.File input cs))
+      (let [^java.io.File file input]
+        (Jsoup/parse file cs (or base-uri (file-uri (.toPath file)))))
 
       (instance? java.nio.file.Path input)
-      (if base-uri
-        (Jsoup/parse ^java.nio.file.Path input cs base-uri)
-        (Jsoup/parse ^java.nio.file.Path input cs))
+      (let [^java.nio.file.Path path input]
+        (Jsoup/parse path cs (or base-uri (file-uri path))))
 
       (instance? java.io.InputStream input)
       (Jsoup/parse ^java.io.InputStream input cs base)
@@ -177,6 +181,25 @@
            (transient {})
            (.attributes el))))
 
+(defn tag-name
+  "Lowercase tag name of `el`, as a keyword."
+  [^Element el]
+  (keyword (.normalName el)))
+
+(defn classes
+  "Class names of `el`, as a set of strings."
+  [^Element el]
+  (set (.classNames el)))
+
+(defn has-class?
+  [^Element el ^String c]
+  (.hasClass el c))
+
+(defn id
+  "Id of `el`, or nil when it has none. jsoup returns \"\" then."
+  ^String [^Element el]
+  (not-empty (.id el)))
+
 (defn inner-html
   ^String [^Element el]
   (.html el))
@@ -204,7 +227,7 @@
    :basic-with-images (fn [] (Safelist/basicWithImages))
    :relaxed           (fn [] (Safelist/relaxed))})
 
-(defn- tag-name
+(defn- rule-tag
   "Tag name for attribute rules. jsoup uses the literal \":all\" for
   rules that apply to every tag, so `:all` maps to that."
   ^String [tag]
@@ -223,9 +246,9 @@
     (when (seq remove-tags)
       (.removeTags sl (util/strings remove-tags)))
     (doseq [[tag attrs] add-attributes]
-      (.addAttributes sl (tag-name tag) (util/strings attrs)))
+      (.addAttributes sl (rule-tag tag) (util/strings attrs)))
     (doseq [[tag attrs] remove-attributes]
-      (.removeAttributes sl (tag-name tag) (util/strings attrs)))
+      (.removeAttributes sl (rule-tag tag) (util/strings attrs)))
     (when preserve-relative-links
       (.preserveRelativeLinks sl true))
     sl))

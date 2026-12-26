@@ -16,8 +16,15 @@ This is a history of changes to [montalivet](https://github.com/papachan/montali
   element.
 * Added `title`, which returns the title of a document, or `nil` when it has
   none.
+* Added `tag-name`, `classes`, `has-class?` and `id`, which read the tag
+  name, the class names and the id of an element.
 * `escape-html` and `unescape-html` now return nil when given nil.
   `escape-html` used to return `""`, and `unescape-html` used to throw.
+* **Changed:** without `:base-uri`, `parse` now uses the `file:` URL of a
+  `File` or a `Path` as its base URI, such as `file:///home/me/page.html`. It
+  used to be the plain path, which is not a URL, so `abs-url` returned `nil`
+  for relative links. They now resolve to `file:` URLs, and `base-uri` returns
+  the URL instead of the path. Pass `:base-uri ""` to have no base URI.
 
 #### 0.1.5 - 2026-11-30
 

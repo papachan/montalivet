@@ -29,8 +29,8 @@
   - `:pretty-print` boolean, default true.
   - `:escape-mode`  one of :base, :xhtml, :extended.
   - `:base-uri`     base used to resolve relative links. Defaults to \"\"
-                    for a String or an InputStream, and to the location of
-                    the file for a File or a Path.
+                    for a String or an InputStream, and to the `file:` URL
+                    of the file for a File or a Path.
   - `:charset`      charset of a File, Path or InputStream, as a string
                     (\"ISO-8859-1\") or a java.nio.charset.Charset. When
                     absent, it is detected from a byte-order mark or a
@@ -170,7 +170,7 @@
   returns \"\" then.
 
   It is the `:base-uri` given to `parse` or `parse-fragment`, or for a File
-  or a Path without that option, the absolute path of the file. A `<base
+  or a Path without that option, the `file:` URL of the file. A `<base
   href>` tag in the document replaces it, resolved against it when it is
   relative."
   ^String [^Element el]
@@ -180,6 +180,29 @@
   "Returns the attributes of `el` as a map of keyword to string."
   [^Element el]
   (impl/attrs el))
+
+(defn tag-name
+  "Returns the tag name of `el` as a lowercase keyword, e.g. `:div`."
+  [^Element el]
+  (impl/tag-name el))
+
+(defn classes
+  "Returns the class names of `el` as a set of strings, `#{}` when it has
+  none. They keep the case they have in the HTML."
+  [^Element el]
+  (impl/classes el))
+
+(defn has-class?
+  "Returns true when `el` has the class `c`, a string or a keyword. Upper and
+  lower case are the same here, unlike in a lookup in `classes`."
+  [^Element el c]
+  (impl/has-class? el (name c)))
+
+(defn id
+  "Returns the id of `el`, or nil when it is absent or empty. jsoup returns
+  \"\" in both cases."
+  ^String [^Element el]
+  (impl/id el))
 
 (defn inner-html
   "Returns the markup inside `el`, without its own tag. Returns \"\" when

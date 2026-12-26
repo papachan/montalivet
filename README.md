@@ -98,7 +98,7 @@ If charset is incorrect you can catch an Exception.
 |-----------------|---------|-----------------------------------------------|
 | `:pretty-print` | `true`  | Reformat the output when the document is rendered. |
 | `:escape-mode`  | jsoup's default | `:base`, `:xhtml` or `:extended`.     |
-| `:base-uri`     | `""`, or the file's location for a `File` or `Path` | Base used to resolve relative links. |
+| `:base-uri`     | `""`, or the `file:` URL of a `File` or `Path` | Base used to resolve relative links. |
 | `:charset`      | detected | Charset of a `File`, `Path` or `InputStream`: a string such as `"ISO-8859-1"`, or a `java.nio.charset.Charset`. When absent, jsoup reads it from a byte-order mark or a `<meta>` tag, and falls back to UTF-8. Ignored for a `String`. |
 
 An unknown `:escape-mode`, an invalid `:charset` or any other type of `input`
@@ -319,12 +319,20 @@ searched. An empty or invalid selector throws an exception.
 | `(m/abs-url el k)`  | Attribute `k` as an absolute URL, resolved against the document's `:base-uri`, or `nil`. |
 | `(m/base-uri el)`   | The base URI used by `abs-url`, or `nil`.                 |
 | `(m/attrs el)`      | All attributes as a map of keyword to string.             |
+| `(m/tag-name el)`   | The tag name as a lowercase keyword, such as `:div`.      |
+| `(m/classes el)`    | The class names as a set of strings, `#{}` when there are none. |
+| `(m/has-class? el c)` | Whether the element has class `c` (string or keyword), ignoring case. |
+| `(m/id el)`         | The id, or `nil`.                                         |
 | `(m/inner-html el)` | The markup inside the element, without its tag.            |
 | `(m/outer-html el)` | The element's own markup, including its tag.              |
 
 ```clj
 (m/attrs (m/select-one doc "div"))
 ;; => {:id "a", :class "x y"}
+
+(let [div (m/select-one doc "div")]
+  [(m/tag-name div) (m/id div) (m/classes div) (m/has-class? div :x)])
+;; => [:div "a" #{"x" "y"} true]
 
 (-> (m/parse "<p>Hello <b>there</b> now!</p>")
     (m/select-one "p")
@@ -371,9 +379,10 @@ It does not check the URL: a `javascript:` link is returned as it is.
 
 `base-uri` returns the `:base-uri` given to `parse` or `parse-fragment`, and
 `nil` when there is none. A `<base href>` tag in the document replaces it.
-For a `File` or a `Path` parsed without `:base-uri`, it is the absolute path
-of the file, which is not a URL, so `abs-url` cannot resolve a link such as
-`/about` against it. Pass `:base-uri` when you need absolute links.
+For a `File` or a `Path` parsed without `:base-uri`, it is the `file:` URL of
+the file, so a link to `b.html` resolves to the file next to it. A link such as
+`/about` resolves to `file:/about`, the root of the disk and not of the site:
+pass the `:base-uri` of the site when you need its links.
 
 ```clj
 (m/base-uri (m/parse "<p>x</p>" {:base-uri "https://example.com/"}))

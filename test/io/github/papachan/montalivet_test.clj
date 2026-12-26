@@ -1,5 +1,6 @@
 (ns io.github.papachan.montalivet-test
   (:require
+   [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]
    [io.github.papachan.montalivet :as montalivet])
   (:import (java.io ByteArrayInputStream File)
@@ -314,6 +315,32 @@
   (testing "the title of an svg is not the title of the document"
     (is (nil? (montalivet/title (montalivet/parse "<svg><title>Icon</title></svg>"))))))
 
+(deftest tag-and-class-readers-test
+  (let [el (fn [html query]
+             (montalivet/select-one (montalivet/parse html) query))]
+    (testing "tag-name is a lowercase keyword"
+      (is (= :div (montalivet/tag-name (el "<DIV>x</DIV>" "div"))))
+      (is (= :my-tag (montalivet/tag-name (el "<my-tag>x</my-tag>" "my-tag"))))
+      (is (= [:h1 :p] (map montalivet/tag-name
+                           (montalivet/select (montalivet/parse "<h1>a</h1><p>b</p>") "h1, p")))))
+    (testing "classes is a set of strings"
+      (is (= #{"x" "Big"} (montalivet/classes (el "<p class=\" x  Big\n x \">a</p>" "p"))))
+      (is (set? (montalivet/classes (el "<p class=\"x\">a</p>" "p")))))
+    (testing "classes is an empty set when there are none"
+      (is (= #{} (montalivet/classes (el "<p>a</p>" "p"))))
+      (is (= #{} (montalivet/classes (el "<p class=\"\">a</p>" "p")))))
+    (testing "has-class? takes a string or a keyword, in any case"
+      (let [p (el "<p class=\"x Big\">a</p>" "p")]
+        (is (true? (montalivet/has-class? p "x")))
+        (is (true? (montalivet/has-class? p :x)))
+        (is (true? (montalivet/has-class? p "big")))
+        (is (false? (montalivet/has-class? p "bi")) "only whole names match")
+        (is (false? (montalivet/has-class? (el "<p>a</p>" "p") "x")))))
+    (testing "id is nil when it is absent or empty"
+      (is (= "a" (montalivet/id (el "<p id=\"a\">x</p>" "p"))))
+      (is (nil? (montalivet/id (el "<p>x</p>" "p"))))
+      (is (nil? (montalivet/id (el "<p id=\"\">x</p>" "p")))))))
+
 (deftest inner-html-test
   (let [doc (montalivet/parse "<div><b>A</b> &amp; <i>B</i></div><p></p>")]
     (testing "the contents without the element's own tag"
@@ -353,12 +380,26 @@
              (-> (montalivet/parse html {:base-uri "https://example.com/"})
                  (montalivet/select-one "a")
                  montalivet/base-uri))))
-    (testing "a File or a Path without :base-uri gives the absolute path of the file"
-      (let [f (temp-html html "UTF-8")]
-        (is (= (.getAbsolutePath f) (montalivet/base-uri (montalivet/parse f))))
-        (is (= (.getAbsolutePath f) (montalivet/base-uri (montalivet/parse (.toPath f)))))
+    (testing "a File or a Path without :base-uri gives the file: URL of the file"
+      (let [f   (temp-html html "UTF-8")
+            url (str (.toUri (.toPath f)))]
+        (is (str/starts-with? url "file:///"))
+        (is (= url (montalivet/base-uri (montalivet/parse f))))
+        (is (= url (montalivet/base-uri (montalivet/parse (.toPath f)))))
         (is (= "https://example.com/"
                (montalivet/base-uri (montalivet/parse f {:base-uri "https://example.com/"})))))))
+  (testing "relative links of a File or a Path resolve to file: URLs"
+    (let [f    (temp-html (str "<a href=\"b.html\">b</a><a href=\"/about\">about</a>"
+                               "<a href=\"https://o.com/\">o</a>")
+                          "UTF-8")
+          b    (str (.toURL (.toUri (.resolveSibling (.toPath f) "b.html"))))
+          urls (fn [input opts]
+                 (mapv #(montalivet/abs-url % :href)
+                       (montalivet/select (montalivet/parse input opts) "a")))]
+      (is (= [b "file:/about" "https://o.com/"] (urls f {})))
+      (is (= [b "file:/about" "https://o.com/"] (urls (.toPath f) {})))
+      (is (= [nil nil "https://o.com/"] (urls f {:base-uri ""}))
+          "an empty :base-uri turns it off")))
   (testing "a <base href> tag replaces it, and abs-url follows it"
     (let [doc (montalivet/parse (str "<html><head><base href=\"https://b.com/x/\"></head>"
                                      "<body><a href=\"y\">y</a></body></html>"))]
