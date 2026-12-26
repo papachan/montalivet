@@ -1,5 +1,6 @@
 (ns io.github.papachan.montalivet-test
   (:require
+   [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]
    [io.github.papachan.montalivet :as montalivet])
   (:import (java.io ByteArrayInputStream File)
@@ -116,7 +117,11 @@
     (is (= "a&nbsp;b" (montalivet/escape-html "a b" {:escape-mode :extended})))
     (is (= "a&#xa0;b" (montalivet/escape-html "a b" {:escape-mode :xhtml}))))
   (testing "non-ASCII text is kept as is with the default UTF-8 charset"
-    (is (= "café" (montalivet/escape-html "café" {:escape-mode :extended})))))
+    (is (= "café" (montalivet/escape-html "café" {:escape-mode :extended}))))
+  (testing "nil gives nil, and an empty string stays empty"
+    (is (nil? (montalivet/escape-html nil)))
+    (is (nil? (montalivet/escape-html nil {:escape-mode :xhtml})))
+    (is (= "" (montalivet/escape-html "")))))
 
 (deftest unescape-html-test
   (testing "named, decimal and hexadecimal entities are decoded"
@@ -127,6 +132,9 @@
     (is (= "&bogus;" (montalivet/unescape-html "&bogus;")))
     (is (= "hello" (montalivet/unescape-html "hello")))
     (is (= "" (montalivet/unescape-html ""))))
+  (testing "nil gives nil"
+    (is (nil? (montalivet/unescape-html nil)))
+    (is (nil? (montalivet/unescape-html nil {:in-attribute true}))))
   (testing ":in-attribute keeps an entity without ; that is followed by ="
     (is (= "a=1\u00a9=2" (montalivet/unescape-html "a=1&copy=2")))
     (is (= "a=1&copy=2" (montalivet/unescape-html "a=1&copy=2" {:in-attribute true}))))
@@ -209,6 +217,153 @@
     (testing "outer-html includes the element's own tag"
       (is (= "<a href=\"/1\" title=\"one\">One</a>" (montalivet/outer-html a))))))
 
+(deftest own-text-test
+  (let [own-text (fn [html query]
+                   (-> (montalivet/parse html)
+                       (montalivet/select-one query)
+                       montalivet/own-text))]
+    (testing "skips the text of child elements"
+      (is (= "Hello now!" (own-text "<p>Hello <b>there</b> now!</p>" "p"))))
+    (testing "decodes entities and collapses whitespace"
+      (is (= "a & b" (own-text "<p>  a   &amp;  <b>x</b> b </p>" "p"))))
+    (testing "an empty string when the element has no text of its own"
+      (is (= "" (own-text "<p><b>Hi</b></p>" "p")))
+      (is (= "" (own-text "<p></p>" "p"))))
+    (testing "skips a script or style inside the element"
+      (is (= "Price: $20"
+             (own-text "<div>Price: <script>var x = 1;</script>$20</div>" "div")))
+      (is (= "Price: $20"
+             (own-text "<div>Price: <style>b { color: red }</style>$20</div>" "div"))))
+    (testing "a script or style has no text of its own, its contents are data"
+      (is (= "" (own-text "<script>var x = 1;</script>" "script")))
+      (is (= "" (own-text "<style>b { color: red }</style>" "style"))))))
+
+(deftest whole-text-test
+  (let [whole-text (fn [html query]
+                     (-> (montalivet/parse html)
+                         (montalivet/select-one query)
+                         montalivet/whole-text))]
+    (testing "a br becomes a newline"
+      (is (= "12 Main St\nParis" (whole-text "<p>12 Main St<br>Paris</p>" "p"))))
+    (testing "keeps whitespace, decodes entities and includes the children"
+      (is (= "  a   &  x b " (whole-text "<p>  a   &amp;  <b>x</b> b </p>" "p"))))
+    (testing "an empty element gives an empty string"
+      (is (= "" (whole-text "<p></p>" "p"))))
+    (testing "skips the contents of script and style"
+      (is (= "ab" (whole-text "<div>a<script>var x = 1;</script>b</div>" "div")))
+      (is (= "" (whole-text "<style>b { color: red }</style>" "style"))))))
+
+(deftest raw-text-test
+  (let [raw-text (fn [html query & [opts]]
+                   (-> (montalivet/parse html (or opts {}))
+                       (montalivet/select-one query)
+                       montalivet/raw-text))]
+    (testing "keeps whitespace and escaping, and skips child elements"
+      (is (= "  a   &amp;   b " (raw-text "<p>  a   &amp;  <b>x</b> b </p>" "p"))))
+    (testing "quotes are left alone"
+      (is (= "say \"hi\" &lt;b&gt;" (raw-text "<p>say \"hi\" &lt;b&gt;</p>" "p"))))
+    (testing "entities are written again, following :escape-mode"
+      (is (= "&amp;" (raw-text "<p>&#38;</p>" "p")))
+      (is (= "\u00a9" (raw-text "<p>&copy;</p>" "p")))
+      (is (= "a&nbsp;b" (raw-text "<p>a&nbsp;b</p>" "p")))
+      (is (= "a&#xa0;b" (raw-text "<p>a&nbsp;b</p>" "p" {:escape-mode :xhtml}))))
+    (testing "escapes like inner-html"
+      (doseq [mode [:base :xhtml :extended]]
+        (let [p (-> (montalivet/parse "<p>a&nbsp;&lt;&copy; &quot;&eacute;&amp;</p>"
+                                      {:escape-mode mode :pretty-print false})
+                    (montalivet/select-one "p"))]
+          (is (= (montalivet/inner-html p) (montalivet/raw-text p)) mode))))
+    (testing "an empty string when the element has no text of its own"
+      (is (= "" (raw-text "<p><b>Hi</b></p>" "p")))
+      (is (= "" (raw-text "<script>var x = 1;</script>" "script")))
+      (is (= "" (raw-text "<style>b { color: red }</style>" "style"))))
+    (testing "does not change the document"
+      (let [doc    (montalivet/parse "<div>  a <p>b</p> c </div>")
+            before (montalivet/outer-html doc)]
+        (montalivet/raw-text (montalivet/select-one doc "div"))
+        (is (= before (montalivet/outer-html doc)))))))
+
+(deftest data-test
+  (let [data (fn [html query]
+               (-> (montalivet/parse html)
+                   (montalivet/select-one query)
+                   montalivet/data))]
+    (testing "the contents of a script or style, unchanged"
+      (is (= "\n if (a < b && c) {}\n"
+             (data "<script>\n if (a < b && c) {}\n</script>" "script")))
+      (is (= "a > b { color: red }"
+             (data "<style>a > b { color: red }</style>" "style")))
+      (is (= "{\"a\": \"x &amp; y\"}"
+             (data "<script type=\"application/ld+json\">{\"a\": \"x &amp; y\"}</script>"
+                   "script"))
+          "entities are not decoded"))
+    (testing "on another element, the scripts, styles and comments inside it"
+      (is (= "var x;b {} note "
+             (data "<div>a<script>var x;</script><p><style>b {}</style></p><!-- note --></div>"
+                   "div"))))
+    (testing "an empty string when there is no data"
+      (is (= "" (data "<p>Hi</p>" "p")))
+      (is (= "" (data "<script src=\"a.js\"></script>" "script"))))))
+
+(deftest title-test
+  (testing "decodes entities and normalises whitespace"
+    (is (= "A & B"
+           (montalivet/title (montalivet/parse "<title>  A &amp;\n  B </title><p>x</p>")))))
+  (testing "nil when the title is absent or empty"
+    (is (nil? (montalivet/title (montalivet/parse "<p>x</p>"))))
+    (is (nil? (montalivet/title (montalivet/parse "<title> </title>")))))
+  (testing "the title of an svg is not the title of the document"
+    (is (nil? (montalivet/title (montalivet/parse "<svg><title>Icon</title></svg>"))))))
+
+(deftest tag-and-class-readers-test
+  (let [el (fn [html query]
+             (montalivet/select-one (montalivet/parse html) query))]
+    (testing "tag-name is a lowercase keyword"
+      (is (= :div (montalivet/tag-name (el "<DIV>x</DIV>" "div"))))
+      (is (= :my-tag (montalivet/tag-name (el "<my-tag>x</my-tag>" "my-tag"))))
+      (is (= [:h1 :p] (map montalivet/tag-name
+                           (montalivet/select (montalivet/parse "<h1>a</h1><p>b</p>") "h1, p")))))
+    (testing "classes is a set of strings"
+      (is (= #{"x" "Big"} (montalivet/classes (el "<p class=\" x  Big\n x \">a</p>" "p"))))
+      (is (set? (montalivet/classes (el "<p class=\"x\">a</p>" "p")))))
+    (testing "classes is an empty set when there are none"
+      (is (= #{} (montalivet/classes (el "<p>a</p>" "p"))))
+      (is (= #{} (montalivet/classes (el "<p class=\"\">a</p>" "p")))))
+    (testing "has-class? takes a string or a keyword, in any case"
+      (let [p (el "<p class=\"x Big\">a</p>" "p")]
+        (is (true? (montalivet/has-class? p "x")))
+        (is (true? (montalivet/has-class? p :x)))
+        (is (true? (montalivet/has-class? p "big")))
+        (is (false? (montalivet/has-class? p "bi")) "only whole names match")
+        (is (false? (montalivet/has-class? (el "<p>a</p>" "p") "x")))))
+    (testing "id is nil when it is absent or empty"
+      (is (= "a" (montalivet/id (el "<p id=\"a\">x</p>" "p"))))
+      (is (nil? (montalivet/id (el "<p>x</p>" "p"))))
+      (is (nil? (montalivet/id (el "<p id=\"\">x</p>" "p")))))))
+
+(deftest inner-html-test
+  (let [doc (montalivet/parse "<div><b>A</b> &amp; <i>B</i></div><p></p>")]
+    (testing "the contents without the element's own tag"
+      (is (= "<b>A</b> &amp; <i>B</i>"
+             (montalivet/inner-html (montalivet/select-one doc "div")))))
+    (testing "an empty element gives an empty string"
+      (is (= "" (montalivet/inner-html (montalivet/select-one doc "p")))))
+    (testing "the body gives the same markup as body-html"
+      (is (= (montalivet/body-html doc)
+             (montalivet/inner-html (montalivet/select-one doc "body")))))
+    (testing "a Document gives the whole document"
+      (is (= (montalivet/outer-html doc) (montalivet/inner-html doc)))))
+  (testing "script contents are not escaped"
+    (is (= "if (a < b && c) {}"
+           (-> (montalivet/parse "<script>if (a < b && c) {}</script>")
+               (montalivet/select-one "script")
+               montalivet/inner-html))))
+  (testing "follows the :pretty-print option of parse"
+    (is (= "<p>a</p><p>b</p>"
+           (-> (montalivet/parse "<div><p>a</p><p>b</p></div>" {:pretty-print false})
+               (montalivet/select-one "div")
+               montalivet/inner-html)))))
+
 (deftest base-uri-test
   (let [html "<p><a href=\"y\">y</a></p>"]
     (testing "nil when the document has no base URI"
@@ -225,12 +380,26 @@
              (-> (montalivet/parse html {:base-uri "https://example.com/"})
                  (montalivet/select-one "a")
                  montalivet/base-uri))))
-    (testing "a File or a Path without :base-uri gives the absolute path of the file"
-      (let [f (temp-html html "UTF-8")]
-        (is (= (.getAbsolutePath f) (montalivet/base-uri (montalivet/parse f))))
-        (is (= (.getAbsolutePath f) (montalivet/base-uri (montalivet/parse (.toPath f)))))
+    (testing "a File or a Path without :base-uri gives the file: URL of the file"
+      (let [f   (temp-html html "UTF-8")
+            url (str (.toUri (.toPath f)))]
+        (is (str/starts-with? url "file:///"))
+        (is (= url (montalivet/base-uri (montalivet/parse f))))
+        (is (= url (montalivet/base-uri (montalivet/parse (.toPath f)))))
         (is (= "https://example.com/"
                (montalivet/base-uri (montalivet/parse f {:base-uri "https://example.com/"})))))))
+  (testing "relative links of a File or a Path resolve to file: URLs"
+    (let [f    (temp-html (str "<a href=\"b.html\">b</a><a href=\"/about\">about</a>"
+                               "<a href=\"https://o.com/\">o</a>")
+                          "UTF-8")
+          b    (str (.toURL (.toUri (.resolveSibling (.toPath f) "b.html"))))
+          urls (fn [input opts]
+                 (mapv #(montalivet/abs-url % :href)
+                       (montalivet/select (montalivet/parse input opts) "a")))]
+      (is (= [b "file:/about" "https://o.com/"] (urls f {})))
+      (is (= [b "file:/about" "https://o.com/"] (urls (.toPath f) {})))
+      (is (= [nil nil "https://o.com/"] (urls f {:base-uri ""}))
+          "an empty :base-uri turns it off")))
   (testing "a <base href> tag replaces it, and abs-url follows it"
     (let [doc (montalivet/parse (str "<html><head><base href=\"https://b.com/x/\"></head>"
                                      "<body><a href=\"y\">y</a></body></html>"))]

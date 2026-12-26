@@ -6,7 +6,7 @@
 (set! *warn-on-reflection* true)
 
 (defn version
-  "Returns the version of montalivet as a string, e.g. \"0.1.5\"."
+  "Returns the version of montalivet as a string, e.g. \"0.1.6\"."
   ^String []
   @impl/version)
 
@@ -29,8 +29,8 @@
   - `:pretty-print` boolean, default true.
   - `:escape-mode`  one of :base, :xhtml, :extended.
   - `:base-uri`     base used to resolve relative links. Defaults to \"\"
-                    for a String or an InputStream, and to the location of
-                    the file for a File or a Path.
+                    for a String or an InputStream, and to the `file:` URL
+                    of the file for a File or a Path.
   - `:charset`      charset of a File, Path or InputStream, as a string
                     (\"ISO-8859-1\") or a java.nio.charset.Charset. When
                     absent, it is detected from a byte-order mark or a
@@ -59,24 +59,25 @@
   "Escapes `s` so it is safe to embed as HTML text.
 
   Takes the same `:escape-mode` and `:pretty-print` options as `parse`
-  (default :base)."
+  (default :base). Returns nil when `s` is nil."
   (^String [s] (escape-html s {}))
   (^String [s opts]
-   (let [^Document doc (impl/parse "" (assoc opts :escape-mode (:escape-mode opts :base)))
-         ^Document$OutputSettings settings (impl/output-settings doc)]
-     (impl/escape-html s settings))))
+   (when s
+     (let [^Document doc (impl/parse "" (assoc opts :escape-mode (:escape-mode opts :base)))
+           ^Document$OutputSettings settings (impl/output-settings doc)]
+       (impl/escape-html s settings)))))
 
 (defn unescape-html
   "Decodes the HTML entities in `s`: named (`&amp;`, `&copy;`), decimal
   (`&#66;`) and hexadecimal (`&#x41;`). Unknown entities are left as they
-  are. It reverses `escape-html`.
+  are. It reverses `escape-html`. Returns nil when `s` is nil.
 
   Options:
   - `:in-attribute` boolean, default false. Decodes `s` as an attribute
     value: a named entity without its `;` is then kept as it is when it is
     followed by `=` or by a letter or digit, as in the URL `a=1&copy=2`."
   (^String [s] (unescape-html s {}))
-  (^String [s opts] (impl/unescape-html s opts)))
+  (^String [s opts] (when s (impl/unescape-html s opts))))
 
 (defn select
   "Returns a vector of the elements of `doc` that match the CSS selector
@@ -96,9 +97,54 @@
   (impl/select-one doc query))
 
 (defn text
-  "Returns the combined, whitespace-normalised text of `el` and its children."
+  "Returns the combined, whitespace-normalised text of `el` and its children.
+  Whitespace inside `<pre>` and `<textarea>` is kept."
   ^String [^Element el]
   (impl/text el))
+
+(defn own-text
+  "Returns the whitespace-normalised text directly inside `el`, without the
+  text of its child elements. Returns \"\" when `el` has no text of its own.
+  Whitespace inside `<pre>` and `<textarea>` is kept.
+
+  The contents of `<script>` and `<style>` are data, not text, so they are
+  never included, even when `el` is the `<script>` or `<style>` itself."
+  ^String [^Element el]
+  (impl/own-text el))
+
+(defn whole-text
+  "Returns the text of `el` and its children with its whitespace kept as it
+  is in the HTML, and each `<br>` as a newline. Entities are decoded. The
+  contents of `<script>` and `<style>` are not included."
+  ^String [^Element el]
+  (impl/whole-text el))
+
+(defn raw-text
+  "Returns the text directly inside `el` as HTML source: whitespace is kept
+  and special characters are escaped, as in `a &amp; b`. Like `own-text`,
+  it skips child elements, `<br>` included, and the contents of `<script>`
+  and `<style>`.
+
+  jsoup decodes entities when it parses, so they are escaped again here,
+  following the `:escape-mode` given to `parse`. An entity can therefore be
+  written differently from the original: `&#38;` comes back as `&amp;`, and
+  `&copy;` as the character itself."
+  ^String [^Element el]
+  (impl/raw-text el))
+
+(defn data
+  "Returns the contents of a `<script>` or `<style>` element, which the text
+  readers skip, exactly as they are in the HTML. On any other element, it
+  combines the contents of the scripts, styles and comments inside it.
+  Returns \"\" when there are none."
+  ^String [^Element el]
+  (impl/data el))
+
+(defn title
+  "Returns the whitespace-normalised text of the `<title>` of `doc`, or nil
+  when it is absent or empty. jsoup returns \"\" in both cases."
+  ^String [^Document doc]
+  (impl/title doc))
 
 (defn attr
   "Returns the value of attribute `k` of `el`, or nil when it is absent.
@@ -124,7 +170,7 @@
   returns \"\" then.
 
   It is the `:base-uri` given to `parse` or `parse-fragment`, or for a File
-  or a Path without that option, the absolute path of the file. A `<base
+  or a Path without that option, the `file:` URL of the file. A `<base
   href>` tag in the document replaces it, resolved against it when it is
   relative."
   ^String [^Element el]
@@ -134,6 +180,39 @@
   "Returns the attributes of `el` as a map of keyword to string."
   [^Element el]
   (impl/attrs el))
+
+(defn tag-name
+  "Returns the tag name of `el` as a lowercase keyword, e.g. `:div`."
+  [^Element el]
+  (impl/tag-name el))
+
+(defn classes
+  "Returns the class names of `el` as a set of strings, `#{}` when it has
+  none. They keep the case they have in the HTML."
+  [^Element el]
+  (impl/classes el))
+
+(defn has-class?
+  "Returns true when `el` has the class `c`, a string or a keyword. Upper and
+  lower case are the same here, unlike in a lookup in `classes`."
+  [^Element el c]
+  (impl/has-class? el (name c)))
+
+(defn id
+  "Returns the id of `el`, or nil when it is absent or empty. jsoup returns
+  \"\" in both cases."
+  ^String [^Element el]
+  (impl/id el))
+
+(defn inner-html
+  "Returns the markup inside `el`, without its own tag. Returns \"\" when
+  `el` is empty. For a Document, this is the markup of the whole document:
+  use `body-html` for the contents of the body.
+
+  The output follows the `:pretty-print` and `:escape-mode` options given
+  to `parse`."
+  ^String [^Element el]
+  (impl/inner-html el))
 
 (defn outer-html
   "Returns the markup of `el` itself, including its own tag."

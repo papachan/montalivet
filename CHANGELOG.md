@@ -2,6 +2,30 @@
 
 This is a history of changes to [montalivet](https://github.com/papachan/montalivet).
 
+#### 0.1.6 - 2026-12-25
+
+* Added `inner-html`, which returns the markup inside an element, without
+  the element's own tag.
+* Added `own-text`, which returns the text directly inside an element,
+  without the text of its child elements.
+* Added `whole-text`, which returns the text of an element and its children
+  with whitespace kept, and each `<br>` as a newline.
+* Added `raw-text`, which returns the text directly inside an element with
+  whitespace kept and special characters escaped.
+* Added `data`, which returns the contents of a `<script>` or `<style>`
+  element.
+* Added `title`, which returns the title of a document, or `nil` when it has
+  none.
+* Added `tag-name`, `classes`, `has-class?` and `id`, which read the tag
+  name, the class names and the id of an element.
+* `escape-html` and `unescape-html` now return nil when given nil.
+  `escape-html` used to return `""`, and `unescape-html` used to throw.
+* **Changed:** without `:base-uri`, `parse` now uses the `file:` URL of a
+  `File` or a `Path` as its base URI, such as `file:///home/me/page.html`. It
+  used to be the plain path, which is not a URL, so `abs-url` returned `nil`
+  for relative links. They now resolve to `file:` URLs, and `base-uri` returns
+  the URL instead of the path. Pass `:base-uri ""` to have no base URI.
+
 #### 0.1.5 - 2026-11-30
 
 * Added the `:remove-empty` option to `clean`, which also removes the
