@@ -21,16 +21,20 @@
        (re-find #"(?i)\.html?$" (.getName f))))
 
 (defn- expand-source
-  "The files `source` names: `source` itself, or for a directory the HTML
-  files directly inside it, sorted by name."
+  "A vector of the files `source` names: `source` itself, or for a directory
+  the HTML files directly inside it, sorted by name. A `source` with a
+  trailing slash names a directory, so it gives [] when there is none."
   [source]
   (let [f (io/file source)]
-    (if (.isDirectory f)
+    (cond
+      (.isDirectory f)
       (->> (.listFiles f)
            (filter html-file?)
            (sort-by #(.getName ^java.io.File %))
-           (map str))
-      [source])))
+           (mapv str))
+
+      (re-find #"[/\\]$" source) []
+      :else [source])))
 
 (defn- process-file
   [source]
